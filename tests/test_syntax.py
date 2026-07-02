@@ -435,6 +435,29 @@ def test_padding_plus_wrap() -> None:
     assert output == expected
 
 
+def test_word_wrap_without_line_numbers_batches_render_lines(monkeypatch) -> None:
+    console = Console(width=20, file=io.StringIO(), legacy_windows=False)
+    syntax = Syntax(
+        "line one\nline two\nline three",
+        lexer="python",
+        word_wrap=True,
+    )
+
+    render_lines_calls = 0
+    original_render_lines = console.render_lines
+
+    def render_lines(*args, **kwargs):
+        nonlocal render_lines_calls
+        render_lines_calls += 1
+        return original_render_lines(*args, **kwargs)
+
+    monkeypatch.setattr(console, "render_lines", render_lines)
+
+    console.print(syntax)
+
+    assert render_lines_calls == 1
+
+
 if __name__ == "__main__":
     syntax = Panel.fit(
         Syntax(

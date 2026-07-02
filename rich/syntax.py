@@ -743,6 +743,18 @@ class Syntax(JupyterMixin):
             highlight_number_style,
         ) = self._get_number_styles(console)
 
+        if self.word_wrap and not self.line_numbers:
+            wrapped_lines = console.render_lines(
+                Text("\n").join(lines),
+                render_options.update(height=None, justify="left"),
+                style=background_style,
+                pad=not transparent_background,
+            )
+            for wrapped_line in wrapped_lines:
+                yield from wrapped_line
+                yield new_line
+            return
+
         for line_no, line in enumerate(lines, self.start_line + line_offset):
             if self.word_wrap:
                 wrapped_lines = console.render_lines(
